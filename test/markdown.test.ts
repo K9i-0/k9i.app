@@ -75,11 +75,17 @@ describe('parseLinkMetadata', () => {
 describe('scheduled posts', async () => {
   const { isLive, toPublishTime } = await import('../src/lib/schedule');
 
-  it('reads a date without a time as midnight in Japan', () => {
-    expect(toPublishTime(new Date('2026-12-09')).toISOString()).toBe('2026-12-08T15:00:00.000Z');
-    expect(toPublishTime(new Date('2026-12-09T07:00:00+09:00')).toISOString()).toBe(
-      '2026-12-08T22:00:00.000Z',
-    );
+  it('reads the date as a day in Japan, with an optional time', () => {
+    const day = new Date('2026-12-09');
+    expect(toPublishTime(day).toISOString()).toBe('2026-12-08T15:00:00.000Z');
+    expect(toPublishTime(day, '09:00').toISOString()).toBe('2026-12-09T00:00:00.000Z');
+    expect(toPublishTime(day, '23:30').toISOString()).toBe('2026-12-09T14:30:00.000Z');
+  });
+
+  it('rejects a timestamp in date and a malformed time', () => {
+    expect(() => toPublishTime(new Date('2026-12-09T07:00:00+09:00'))).toThrow(/date/);
+    expect(() => toPublishTime(new Date('2026-12-09'), '7:00')).toThrow(/time/);
+    expect(() => toPublishTime(new Date('2026-12-09'), '24:00')).toThrow(/time/);
   });
 
   it('goes live only when published and due', () => {

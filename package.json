@@ -13,8 +13,8 @@
     "preview": "npm run build && wrangler dev",
     "check": "astro check",
     "test": "vitest run",
-    "deploy:dry": "npm run build && wrangler deploy --dry-run",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy:dry": "npm run build && node scripts/check-no-drafts.mjs && wrangler deploy --dry-run",
+    "deploy": "npm run build && node scripts/check-no-drafts.mjs && wrangler deploy",
     "verify": "npm run check && npm test && npm run build && node scripts/check-no-drafts.mjs && wrangler deploy --dry-run"
   },
   "devDependencies": {

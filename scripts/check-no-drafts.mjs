@@ -7,11 +7,18 @@ const root = process.cwd();
 const dist = path.join(root, 'dist');
 const contentDir = path.join(root, 'src/content/blog');
 
-// Mirrors src/lib/schedule.ts: a date without a time means 00:00 in Japan.
-function publishTime(frontmatter) {
-  const raw = frontmatter.match(/^date:\s*["']?(.*?)["']?\s*$/m)?.[1] ?? '';
-  const time = Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00:00+09:00` : raw);
-  return Number.isNaN(time) ? Infinity : time;
+// Reads the raw frontmatter on purpose, independently of the build:
+// `date` is a day in Japan, `time` an optional "HH:MM" on that day.
+function publishTime(frontmatter, file) {
+  const field = (name) =>
+    frontmatter.match(new RegExp(`^${name}:\\s*["']?(.*?)["']?\\s*(?:#.*)?$`, 'm'))?.[1];
+  const date = field('date') ?? '';
+  const time = field('time') ?? '00:00';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+    console.error(`${file}: date must be YYYY-MM-DD and time, if set, "HH:MM"`);
+    process.exit(1);
+  }
+  return Date.parse(`${date}T${time}:00+09:00`);
 }
 
 const drafts = fs
@@ -24,7 +31,7 @@ const drafts = fs
     return {
       slug: file.replace(/\.md$/, ''),
       title,
-      live: /^published:\s*true\s*$/m.test(frontmatter) && publishTime(frontmatter) <= Date.now(),
+      live: /^published:\s*true\s*$/m.test(frontmatter) && publishTime(frontmatter, file) <= Date.now(),
     };
   })
   .filter((post) => !post.live);

@@ -9,6 +9,8 @@ on:
     branches: [main]
   schedule:
     - cron: '3 * * * *'
+    # Extra runs just after midnight in Japan, when posts usually go out.
+    - cron: '0,8,15 15 * * *'
   workflow_dispatch:
 
 concurrency:
