@@ -3,9 +3,7 @@
   "name": "k9i-app",
   "compatibility_date": "2026-11-27",
   "workers_dev": true,
-  // Uncomment to serve the site on k9i.app. The domain currently points at the
-  // old portfolio, so its existing DNS record has to be removed first.
-  // "routes": [{ "pattern": "k9i.app", "custom_domain": true }],
+  "routes": [{ "pattern": "k9i.app", "custom_domain": true }],
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",

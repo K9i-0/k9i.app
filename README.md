@@ -67,4 +67,4 @@ Zenn と同じ書き方ができる。見本は `src/content/blog/syntax-sample.
 
 ## 配信
 
-`wrangler.jsonc` の `routes` はコメントアウトしてある。`k9i.app` は旧ポートフォリオの配信先を向いているので、切り替えるときは既存の DNS レコードを外してから `routes` を有効にして `npm run deploy` する。
+`main` への push と定期実行で、GitHub Actions が `k9i.app` へ配信する（`.github/workflows/deploy.yml`）。手元から出すときは `npm run deploy`。

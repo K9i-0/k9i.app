@@ -2,7 +2,7 @@
 title: "AI時代だからこそ取れる「コアパッケージの自前化」というパフォーマンス戦略"
 emoji: "🐙"
 topics: ["Flutter", "Dart", "AI", "markdown", "パフォーマンス"]
-published: false
+published: true
 date: 2026-12-09
 ---
 
