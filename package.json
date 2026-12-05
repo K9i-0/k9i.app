@@ -9,13 +9,13 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "build:drafts": "SHOW_DRAFTS=1 astro build --outDir tmp/preview",
+    "build:preview": "SHOW_DRAFTS=1 astro build --outDir dist-preview",
     "preview": "npm run build && wrangler dev",
     "check": "astro check",
     "test": "vitest run",
-    "deploy:dry": "npm run build && node scripts/check-no-drafts.mjs && wrangler deploy --dry-run",
-    "deploy": "npm run build && node scripts/check-no-drafts.mjs && wrangler deploy",
-    "verify": "npm run check && npm test && npm run build && node scripts/check-no-drafts.mjs && wrangler deploy --dry-run"
+    "deploy:dry": "npm run build && node scripts/check-no-drafts.mjs && wrangler deploy --dry-run && npm run build:preview && wrangler deploy --dry-run -c wrangler.preview.jsonc",
+    "deploy": "npm run build && node scripts/check-no-drafts.mjs && wrangler deploy && npm run build:preview && wrangler deploy -c wrangler.preview.jsonc",
+    "verify": "npm run check && npm test && npm run deploy:dry"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -26,6 +26,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "astro": "^7.4.14",
     "budoux": "^0.10.5",
+    "jose": "^6.3.0",
     "mermaid": "^12.4.1",
     "remark-breaks": "^4.0.0",
     "remark-directive": "^4.0.0",

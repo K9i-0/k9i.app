@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import { SITE } from '../data/site';
+import { PREVIEW_ORIGIN, SITE } from '../data/site';
+import { isPreviewBuild } from '../lib/posts';
 
 interface Props {
   title?: string;
@@ -14,6 +15,8 @@ const { title, description = SITE.description, ogImage, ogType = 'website', noin
   Astro.props;
 const pageTitle = title ? `${title} | ${SITE.title}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// The same page on the other side of the login, and back.
+const samePage = Astro.url.pathname === '/404/' ? '/' : Astro.url.pathname;
 const image = ogImage ? new URL(ogImage, Astro.site).href : undefined;
 ---
 
@@ -25,7 +28,7 @@ const image = ogImage ? new URL(ogImage, Astro.site).href : undefined;
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {(noindex || isPreviewBuild) && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -40,6 +43,19 @@ const image = ogImage ? new URL(ogImage, Astro.site).href : undefined;
     <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
   </head>
   <body>
+    {
+      isPreviewBuild && (
+        <div class="preview-bar">
+          <div class="container preview-bar-inner">
+            <span>プレビュー: 下書きと予約投稿を表示中</span>
+            <span class="preview-bar-links">
+              <a href={new URL(samePage, Astro.site)}>公開サイト</a>
+              <a href="/cdn-cgi/access/logout">ログアウト</a>
+            </span>
+          </div>
+        </div>
+      )
+    }
     <header class="site-header">
       <div class="container site-header-inner">
         <a class="site-name" href="/">{SITE.name}</a>
@@ -53,7 +69,16 @@ const image = ogImage ? new URL(ogImage, Astro.site).href : undefined;
       <slot />
     </main>
     <footer class="site-footer">
-      <div class="container">© {new Date().getFullYear()} {SITE.author}</div>
+      <div class="container site-footer-inner">
+        <span>© {new Date().getFullYear()} {SITE.author}</span>
+        {
+          !isPreviewBuild && (
+            <a href={`${PREVIEW_ORIGIN}${samePage}`} rel="nofollow">
+              管理者ログイン
+            </a>
+          )
+        }
+      </div>
     </footer>
   </body>
 </html>

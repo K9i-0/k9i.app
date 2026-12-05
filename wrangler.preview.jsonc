@@ -1,0 +1,23 @@
+// preview.k9i.app: the drafts-included build, for the site owner only.
+// Cloudflare Access sits in front of the hostname and asks for the login;
+// worker/preview.ts checks Access's token on every request and answers 403
+// until TEAM_DOMAIN and POLICY_AUD are set (see README).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "k9i-app-preview",
+  "main": "./worker/preview.ts",
+  "compatibility_date": "2026-11-27",
+  // No workers.dev or preview URLs: those hostnames would not be behind Access.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "preview.k9i.app", "custom_domain": true }],
+  // Set by hand with `wrangler secret put`; a deploy must not wipe them.
+  "keep_vars": true,
+  "assets": {
+    "directory": "./dist-preview",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

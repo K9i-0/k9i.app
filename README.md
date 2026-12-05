@@ -8,9 +8,9 @@ K9i の制作物と開発メモのサイト。Astro の静的出力を Cloudflar
 | --- | --- |
 | `npm run dev` | 開発サーバー。下書きも表示する |
 | `npm run build` | 本番ビルド（`dist/`）。下書きは含めない |
-| `npm run build:drafts` | 下書き込みのビルド（`tmp/preview/`）。確認用で、配信しない |
-| `npm run verify` | 型チェック・テスト・ビルド・下書き混入チェック・`wrangler deploy --dry-run` |
-| `npm run deploy` | ビルドして Cloudflare へ配信 |
+| `npm run build:preview` | 下書き込みのビルド（`dist-preview/`）。`preview.k9i.app` 用 |
+| `npm run verify` | 型チェック・テスト・両方のビルド・下書き混入チェック・`wrangler deploy --dry-run` |
+| `npm run deploy` | ビルドして Cloudflare へ配信（公開サイトとプレビューの両方） |
 
 ## 記事
 
@@ -40,6 +40,25 @@ description: "任意。省略すると本文の冒頭を使う"
 - GitHub の定期実行は数分以上遅れることがある。時刻ちょうどに出したいときは、その時刻を過ぎてから Actions の「Run workflow」か、手元で `npm run deploy` を実行する
 - ワークフローには、リポジトリのシークレット `CLOUDFLARE_API_TOKEN`（Workers の編集権限）と `CLOUDFLARE_ACCOUNT_ID` が必要
 
+## プレビュー（管理者ログイン）
+
+フッターの「管理者ログイン」は `preview.k9i.app` の同じページへ移動する。ここは下書きと予約投稿を含めてビルドした同じサイトで、Cloudflare Access のログインを通った人だけが見られる。上部の帯から公開サイトへ戻る・ログアウトできる。
+
+- 公開サイト（`wrangler.jsonc`、`dist/`）とは別の Worker（`wrangler.preview.jsonc`、`dist-preview/`）。公開サイト側には下書きを一切置かない
+- `worker/preview.ts` がすべてのリクエストで Access のトークン（署名・発行元・対象アプリ・期限）を検証する。`TEAM_DOMAIN` と `POLICY_AUD` が未設定なら常に 403 を返すので、Access の設定前や設定を消したあとに公開されることはない
+- 手元で下書きを見るだけなら `npm run dev` で足りる
+
+### 初回の設定
+
+1. `npm run deploy` か `main` への push で `k9i-app-preview` を配信する（この時点では 403）
+2. Cloudflare ダッシュボードの Zero Trust → Access → Applications で Self-hosted のアプリケーションを追加する。ドメインは `preview.k9i.app`（パスは空）、ポリシーは Allow で自分のメールアドレスだけを含める
+3. アプリケーションの AUD タグと、チームドメイン（Zero Trust → Settings の `<チーム名>.cloudflareaccess.com`）を Worker に登録する
+
+```sh
+npx wrangler secret put TEAM_DOMAIN -c wrangler.preview.jsonc   # https://<チーム名>.cloudflareaccess.com
+npx wrangler secret put POLICY_AUD -c wrangler.preview.jsonc    # アプリケーションの AUD タグ
+```
+
 ## 記法
 
 Zenn と同じ書き方ができる。見本は `src/content/blog/syntax-sample.md`（常に下書き）。
@@ -62,9 +81,11 @@ Zenn と同じ書き方ができる。見本は `src/content/blog/syntax-sample.
 - `astro.config.mjs`: Markdown の処理順
 - `src/markdown/`: Zenn 記法の変換、埋め込み、表の横スクロール
 - `src/scripts/article.ts`: 埋め込みと Mermaid のブラウザ側処理
+- `worker/`: `preview.k9i.app` の Worker。Cloudflare Access のトークン検証
+- `scripts/render-icons.mjs`: `public/favicon.svg` から `favicon.ico` と `apple-touch-icon.png` を作る
 - `src/lib/og-image.ts`: 記事タイトルから OGP 画像（`/blog/<スラッグ>/og.png`）を生成
 - `public/flutter_service_worker.js`: 旧サイト（Flutter Web）のキャッシュを消すためのもの。消さない
 
 ## 配信
 
-`main` への push と定期実行で、GitHub Actions が `k9i.app` へ配信する（`.github/workflows/deploy.yml`）。手元から出すときは `npm run deploy`。
+`main` への push と定期実行で、GitHub Actions が `k9i.app` と `preview.k9i.app` へ配信する（`.github/workflows/deploy.yml`）。手元から出すときは `npm run deploy`。

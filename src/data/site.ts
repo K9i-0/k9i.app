@@ -6,6 +6,10 @@ export const SITE = {
   locale: 'ja',
 } as const;
 
+// The same site with drafts and scheduled posts, for the owner only
+// (Cloudflare Access; see wrangler.preview.jsonc).
+export const PREVIEW_ORIGIN = 'https://preview.k9i.app';
+
 export const PROFILE_LINKS = [
   { label: 'GitHub', href: 'https://github.com/K9i-0' },
   { label: 'Zenn', href: 'https://zenn.dev/k9i' },

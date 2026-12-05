@@ -8,6 +8,9 @@ export type Post = CollectionEntry<'blog'>;
 // while developing, or when SHOW_DRAFTS=1 is set for a private preview build.
 export const showDrafts = import.meta.env.DEV || process.env.SHOW_DRAFTS === '1';
 
+/** The drafts-included build that is served, behind a login, on PREVIEW_ORIGIN. */
+export const isPreviewBuild = !import.meta.env.DEV && showDrafts;
+
 export async function getPosts(): Promise<Post[]> {
   const posts = await getCollection(
     'blog',

@@ -39,3 +39,12 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # preview.k9i.app: the same site with drafts and scheduled posts, behind
+      # Cloudflare Access. Built into its own directory, after the public deploy.
+      - run: npm run build:preview
+        env:
+          LINK_CARDS_OFFLINE: '1'
+      - run: npx wrangler deploy -c wrangler.preview.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
