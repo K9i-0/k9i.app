@@ -1,5 +1,5 @@
 ---
-import { formatDate, postDescription, postPath, type Post } from '../lib/posts';
+import { formatDate, postDescription, postPath, postStatus, type Post } from '../lib/posts';
 
 interface Props {
   posts: Post[];
@@ -19,7 +19,7 @@ const { posts } = Astro.props;
             <span class="post-card-body">
               <span class="post-card-title">
                 {post.data.title}
-                {!post.data.published && <span class="badge">下書き</span>}
+                {postStatus(post) && <span class="badge">{postStatus(post)}</span>}
               </span>
               <span class="post-card-desc">{postDescription(post)}</span>
               <time class="muted" datetime={post.data.date.toISOString()}>

@@ -22,13 +22,22 @@ title: "タイトル"
 emoji: "🐙"
 topics: ["Flutter", "Dart"]
 published: false   # true にするまで本番ビルドに出ない
-date: 2026-12-05   # 公開日
+date: 2026-12-09   # 公開日。時刻を省くと日本時間の 0:00
 updated: 2026-12-10 # 任意
 description: "任意。省略すると本文の冒頭を使う"
 ---
 ```
 
-`published: false` の記事は、ページ・一覧・RSS・サイトマップ・OGP 画像のどれにも出力されない。`scripts/check-no-drafts.mjs` が `dist/` を検査する。
+本番ビルドに出るのは、`published: true` かつ `date` を過ぎた記事だけ。それ以外はページ・一覧・RSS・サイトマップ・OGP 画像のどれにも出力されない。`scripts/check-no-drafts.mjs` が `dist/` を検査する。
+
+### 予約投稿
+
+`published: true` にして `date` を未来にすると予約投稿になる。開発サーバーでは「予約」バッジつきで見える。
+
+- 時刻を指定するときは `date: 2026-12-09T07:00:00+09:00` のように書く
+- `.github/workflows/deploy.yml` が毎時 3 分に本番ビルドとデプロイを行うので、`date` を過ぎた最初の実行で公開される
+- GitHub の定期実行は数分以上遅れることがある。時刻ちょうどに出したいときは、その時刻を過ぎてから Actions の「Run workflow」か、手元で `npm run deploy` を実行する
+- ワークフローには、リポジトリのシークレット `CLOUDFLARE_API_TOKEN`（Workers の編集権限）と `CLOUDFLARE_ACCOUNT_ID` が必要
 
 ## 記法
 

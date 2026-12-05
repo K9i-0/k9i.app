@@ -3,7 +3,7 @@ title: "AI時代だからこそ取れる「コアパッケージの自前化」�
 emoji: "🐙"
 topics: ["Flutter", "Dart", "AI", "markdown", "パフォーマンス"]
 published: false
-date: 2026-12-05
+date: 2026-12-09
 ---
 
 ## はじめに

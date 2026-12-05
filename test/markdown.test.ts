@@ -71,3 +71,21 @@ describe('parseLinkMetadata', () => {
     });
   });
 });
+
+describe('scheduled posts', async () => {
+  const { isLive, toPublishTime } = await import('../src/lib/schedule');
+
+  it('reads a date without a time as midnight in Japan', () => {
+    expect(toPublishTime(new Date('2026-12-09')).toISOString()).toBe('2026-12-08T15:00:00.000Z');
+    expect(toPublishTime(new Date('2026-12-09T07:00:00+09:00')).toISOString()).toBe(
+      '2026-12-08T22:00:00.000Z',
+    );
+  });
+
+  it('goes live only when published and due', () => {
+    const date = toPublishTime(new Date('2026-12-09'));
+    expect(isLive(true, date, new Date('2026-12-08T23:59:59+09:00'))).toBe(false);
+    expect(isLive(true, date, new Date('2026-12-09T00:00:00+09:00'))).toBe(true);
+    expect(isLive(false, date, new Date('2026-12-10T00:00:00+09:00'))).toBe(false);
+  });
+});

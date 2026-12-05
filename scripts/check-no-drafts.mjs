@@ -1,4 +1,4 @@
-// Fails when anything from an unpublished post ended up in dist/.
+// Fails when anything from a draft or a not-yet-due scheduled post ended up in dist/.
 // Run after `npm run build`, before deploying.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,6 +6,13 @@ import path from 'node:path';
 const root = process.cwd();
 const dist = path.join(root, 'dist');
 const contentDir = path.join(root, 'src/content/blog');
+
+// Mirrors src/lib/schedule.ts: a date without a time means 00:00 in Japan.
+function publishTime(frontmatter) {
+  const raw = frontmatter.match(/^date:\s*["']?(.*?)["']?\s*$/m)?.[1] ?? '';
+  const time = Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00:00+09:00` : raw);
+  return Number.isNaN(time) ? Infinity : time;
+}
 
 const drafts = fs
   .readdirSync(contentDir)
@@ -17,10 +24,10 @@ const drafts = fs
     return {
       slug: file.replace(/\.md$/, ''),
       title,
-      published: /^published:\s*true\s*$/m.test(frontmatter),
+      live: /^published:\s*true\s*$/m.test(frontmatter) && publishTime(frontmatter) <= Date.now(),
     };
   })
-  .filter((post) => !post.published);
+  .filter((post) => !post.live);
 
 const files = [];
 (function walk(dir) {
