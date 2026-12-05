@@ -2,7 +2,7 @@
 title: "個人開発の GitHub Actions、有料だったらいくらだったか数えてみた"
 emoji: "🧾"
 topics: ["GitHub Actions", "CI", "個人開発"]
-published: false
+published: true
 date: 2026-12-06
 description: "公開リポジトリで 10 か月回した GitHub Actions 11,495 実行を、非公開リポジトリの定価に換算した結果です。累計は約 $1,089 でした。"
 ---
