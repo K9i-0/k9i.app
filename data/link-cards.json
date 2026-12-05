@@ -4,6 +4,11 @@
     "description": "Markdown for AI chat in Flutter. Holds half-written syntax while a reply streams, and keeps text selection across blocks while the list scrolls. - K9i-0/markdown_kit",
     "image": "https://opengraph.githubassets.com/8118ff6dc5820afea8cb708ec0cd049bc4e59640065027af4459e27f022a8b89/K9i-0/markdown_kit"
   },
+  "https://github.com/K9i-0/riverpod_paging_utils": {
+    "title": "GitHub - K9i-0/riverpod_paging_utils: Flutter/Riverpod pagination utilities. Easily build screens with loading/error states. Supports page, ",
+    "description": "Flutter/Riverpod pagination utilities. Easily build screens with loading/error states. Supports page, offset, and cursor-based pagination. - K9i-0/riverpod_paging_utils",
+    "image": "https://opengraph.githubassets.com/a07f11fce24194c5c524172c13afea8200e7fdb72f0bf9c10141b397c584d22c/K9i-0/riverpod_paging_utils"
+  },
   "https://github.com/K9i-0/sozoro": {
     "title": "GitHub - K9i-0/sozoro: Self-hosted, mobile-first ADE (Agentic Development Environment) for Codex, Claude, and Antigravity — run agents on yo",
     "description": "Self-hosted, mobile-first ADE (Agentic Development Environment) for Codex, Claude, and Antigravity — run agents on your machine and work from iPhone, Android, iPad, and Mac - K9i-0/sozoro",
