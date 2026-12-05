@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../layouts/PostList.astro';
+import { getPosts } from '../../lib/posts';
+
+const posts = await getPosts();
+---
+
+<BaseLayout title="Blog" description="K9i の開発メモと技術記事。">
+  <h1>Blog</h1>
+  <PostList posts={posts} />
+</BaseLayout>

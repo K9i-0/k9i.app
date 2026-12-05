@@ -1,0 +1,34 @@
+---
+import { formatDate, postDescription, postPath, type Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+---
+
+{
+  posts.length === 0 ? (
+    <p class="muted">まだ記事はありません。</p>
+  ) : (
+    <ul class="post-list">
+      {posts.map((post) => (
+        <li>
+          <a class="post-card" href={postPath(post)}>
+            <span class="post-emoji" aria-hidden="true">{post.data.emoji ?? '📝'}</span>
+            <span class="post-card-body">
+              <span class="post-card-title">
+                {post.data.title}
+                {!post.data.published && <span class="badge">下書き</span>}
+              </span>
+              <span class="post-card-desc">{postDescription(post)}</span>
+              <time class="muted" datetime={post.data.date.toISOString()}>
+                {formatDate(post.data.date)}
+              </time>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

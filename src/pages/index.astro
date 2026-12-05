@@ -1,0 +1,40 @@
+---
+import { PROFILE_LINKS, SITE, WORKS } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../layouts/PostList.astro';
+import { getPosts } from '../lib/posts';
+
+const posts = (await getPosts()).slice(0, 5);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <h1>{SITE.name}</h1>
+    <p>{SITE.description}</p>
+    <ul class="inline-links">
+      {PROFILE_LINKS.map((link) => (
+        <li><a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2>制作物</h2>
+    <ul class="works">
+      {WORKS.map((work) => (
+        <li>
+          <a class="work-card" href={work.href} target="_blank" rel="noopener noreferrer">
+            <span class="work-name">{work.name}</span>
+            <span class="work-desc">{work.description}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2>最近の記事</h2>
+    <PostList posts={posts} />
+    {posts.length > 0 && <p><a href="/blog/">すべての記事 →</a></p>}
+  </section>
+</BaseLayout>

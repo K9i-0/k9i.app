@@ -1,0 +1,61 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { formatDate, getPosts, postDescription, postPath, type Post } from '../../../lib/posts';
+
+export const getStaticPaths: GetStaticPaths = async () =>
+  (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
+
+const { post } = Astro.props as { post: Post };
+const { Content, headings } = await render(post);
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={postDescription(post)}
+  ogImage={`${postPath(post)}og.png`}
+  ogType="article"
+  noindex={!post.data.published}
+>
+  <article class="post">
+    <header class="post-header">
+      <div class="post-emoji-large" aria-hidden="true">{post.data.emoji ?? '📝'}</div>
+      <h1>{post.data.title}</h1>
+      <p class="post-meta muted">
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        {post.data.updated && <span>（更新 {formatDate(post.data.updated)}）</span>}
+        {!post.data.published && <span class="badge">下書き</span>}
+      </p>
+      {
+        post.data.topics.length > 0 && (
+          <ul class="topics">
+            {post.data.topics.map((topic) => <li>{topic}</li>)}
+          </ul>
+        )
+      }
+    </header>
+
+    {
+      toc.length > 2 && (
+        <details class="toc">
+          <summary>目次</summary>
+          <ol>
+            {toc.map((heading) => (
+              <li class={`toc-depth-${heading.depth}`}>
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+
+  <script src="../../../scripts/article.ts"></script>
+</BaseLayout>
