@@ -238,6 +238,8 @@ h2 {
 .post-header h1 {
   margin: 0.75rem 0;
   text-wrap: balance;
+  /* Break Japanese titles between phrases where the browser supports it. */
+  word-break: auto-phrase;
 }
 
 .post-meta {
@@ -416,6 +418,22 @@ h2 {
 /* Numbers stay on one line; a table too wide for the column scrolls. */
 .prose td[align='right'] {
   white-space: nowrap;
+}
+
+/* Text columns keep a readable width; a table that needs more room scrolls. */
+.prose td:not([align='right']) {
+  min-width: 9.5em;
+}
+
+/* On wide screens a table may grow past the text column before it scrolls. */
+@media (min-width: 1100px) {
+  .prose .table-scroll {
+    width: max-content;
+    min-width: 100%;
+    max-width: min(1040px, calc(100vw - 4rem));
+    margin-left: 50%;
+    transform: translateX(-50%);
+  }
 }
 
 /* Callouts and details */
