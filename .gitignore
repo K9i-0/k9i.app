@@ -9,3 +9,5 @@ tmp/
 .dev.vars*
 .env*
 dist-preview/
+.claude/settings.local.json
+.claude/worktrees/

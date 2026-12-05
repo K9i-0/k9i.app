@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Edit",
+      "Write",
+      "WebFetch",
+      "WebSearch",
+      "Bash(npm *)",
+      "Bash(npx *)",
+      "Bash(node *)",
+      "Bash(mise *)",
+      "Bash(git *)",
+      "Bash(gh *)",
+      "Bash(wrangler *)",
+      "Bash(playwright-cli *)",
+      "Bash(curl *)",
+      "Bash(ls *)",
+      "Bash(mkdir *)",
+      "Bash(cp *)",
+      "Bash(mv *)",
+      "Bash(lsof *)",
+      "Bash(pkill *)",
+      "Bash(kill *)",
+      "Bash(open *)"
+    ]
+  }
+}
