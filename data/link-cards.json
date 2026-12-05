@@ -4,6 +4,11 @@
     "description": "Markdown for AI chat in Flutter. Holds half-written syntax while a reply streams, and keeps text selection across blocks while the list scrolls. - K9i-0/markdown_kit",
     "image": "https://opengraph.githubassets.com/8118ff6dc5820afea8cb708ec0cd049bc4e59640065027af4459e27f022a8b89/K9i-0/markdown_kit"
   },
+  "https://github.com/K9i-0/sozoro": {
+    "title": "GitHub - K9i-0/sozoro: Self-hosted, mobile-first ADE (Agentic Development Environment) for Codex, Claude, and Antigravity — run agents on yo",
+    "description": "Self-hosted, mobile-first ADE (Agentic Development Environment) for Codex, Claude, and Antigravity — run agents on your machine and work from iPhone, Android, iPad, and Mac - K9i-0/sozoro",
+    "image": "https://repository-images.githubusercontent.com/1151010960/f4be6bb0-61d1-4ba4-af1d-695f9c37d17a"
+  },
   "https://pub.dev/packages/markdown_kit": {
     "title": "markdown_kit | Flutter package",
     "description": "Markdown for AI chat in Flutter. Holds half-written syntax while a reply streams, and keeps text selection across blocks while the list scrolls.",
