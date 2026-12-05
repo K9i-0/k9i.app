@@ -624,3 +624,10 @@ h2 {
   max-width: 100%;
   height: auto;
 }
+
+/* A cropped sliver of the cover image is noise on a phone. */
+@media (max-width: 480px) {
+  .prose .link-card-image {
+    display: none;
+  }
+}
