@@ -11,8 +11,6 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "preview.k9i.app", "custom_domain": true }],
-  // Set by hand with `wrangler secret put`; a deploy must not wipe them.
-  "keep_vars": true,
   "assets": {
     "directory": "./dist-preview",
     "binding": "ASSETS",

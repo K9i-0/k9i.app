@@ -51,13 +51,15 @@ description: "任意。省略すると本文の冒頭を使う"
 ### 初回の設定
 
 1. `npm run deploy` か `main` への push で `k9i-app-preview` を配信する（この時点では 403）
-2. Cloudflare ダッシュボードの Zero Trust → Access → Applications で Self-hosted のアプリケーションを追加する。ドメインは `preview.k9i.app`（パスは空）、ポリシーは Allow で自分のメールアドレスだけを含める
-3. アプリケーションの AUD タグと、チームドメイン（Zero Trust → Settings の `<チーム名>.cloudflareaccess.com`）を Worker に登録する
+2. Cloudflare ダッシュボードの Zero Trust → Access controls → Applications で Self-hosted のアプリケーションを追加する。ドメインは `preview.k9i.app`（パスは空）、ポリシーは Allow で自分のメールアドレスだけを含める
+3. アプリケーションの Edit → Additional settings にある Application Audience (AUD) Tag と、チームドメイン（`https://<チーム名>.cloudflareaccess.com`。ログイン画面の URL に出るもの）を Worker に登録する。シークレットはデプロイし直しても消えない
 
 ```sh
 npx wrangler secret put TEAM_DOMAIN -c wrangler.preview.jsonc   # https://<チーム名>.cloudflareaccess.com
 npx wrangler secret put POLICY_AUD -c wrangler.preview.jsonc    # アプリケーションの AUD タグ
 ```
+
+確認は `curl -I https://preview.k9i.app/`。Access の設定前は 403、設定後はログイン画面へのリダイレクトになる。
 
 ## 記法
 
