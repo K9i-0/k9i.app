@@ -10,6 +10,10 @@ export const getStaticPaths: GetStaticPaths = async () =>
 const { post } = Astro.props as { post: Post };
 const { Content, headings } = await render(post);
 const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const status = postStatus(post);
+const shareUrl = new URL(postPath(post), Astro.site).href;
+const xShareHref = `https://x.com/intent/post?text=${encodeURIComponent(post.data.title)}&url=${encodeURIComponent(shareUrl)}`;
+const hatenaShareHref = `https://b.hatena.ne.jp/entry/s/${shareUrl.replace(/^https?:\/\//, '')}`;
 ---
 
 <BaseLayout
@@ -17,8 +21,52 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
   description={postDescription(post)}
   ogImage={`${postPath(post)}og.png`}
   ogType="article"
-  noindex={postStatus(post) !== null}
+  noindex={status !== null}
 >
+  {
+    status === null && (
+      <aside class="share-rail" aria-label="記事をシェア">
+        <a
+          class="share-circle"
+          href={xShareHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="X でシェア"
+          title="X でシェア"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z" />
+          </svg>
+        </a>
+        <a
+          class="share-circle share-circle-hatena"
+          href={hatenaShareHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="はてなブックマークに追加"
+          title="はてなブックマーク"
+        >
+          <span aria-hidden="true">B!</span>
+        </a>
+        <button
+          type="button"
+          class="share-circle share-copy-btn"
+          data-copy-url={shareUrl}
+          aria-label="URL をコピー"
+          title="URL をコピー"
+        >
+          <svg class="icon-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+          <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </button>
+      </aside>
+    )
+  }
+
   <article class="post">
     <header class="post-header">
       <div class="post-emoji-large" aria-hidden="true">{post.data.emoji ?? '📝'}</div>
@@ -26,7 +74,7 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
       <p class="post-meta muted">
         <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
         {post.data.updated && <span>（更新 {formatDate(post.data.updated)}）</span>}
-        {postStatus(post) && <span class="badge">{postStatus(post)}</span>}
+        {status && <span class="badge">{status}</span>}
       </p>
       {
         post.data.topics.length > 0 && (
@@ -57,7 +105,52 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
     </div>
 
     <footer class="post-footer">
-      <a class="back-link" href="/blog/">← すべての記事へ</a>
+      {
+        status === null && (
+          <section class="post-share" aria-label="この記事をシェア">
+            <span class="post-share-label">この記事をシェア</span>
+            <div class="post-share-actions">
+              <a
+                class="share-btn"
+                href={xShareHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z" />
+                </svg>
+                <span>ポスト</span>
+              </a>
+              <a
+                class="share-btn share-btn-hatena"
+                href={hatenaShareHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="share-hatena-mark" aria-hidden="true">B!</span>
+                <span>はてブ</span>
+              </a>
+              <button
+                type="button"
+                class="share-btn share-copy-btn"
+                data-copy-url={shareUrl}
+              >
+                <svg class="icon-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+                <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                <span class="share-copy-label">URL をコピー</span>
+              </button>
+            </div>
+          </section>
+        )
+      }
+      <div class="post-footer-nav">
+        <a class="back-link" href="/blog/">← すべての記事へ</a>
+      </div>
     </footer>
   </article>
 

@@ -72,4 +72,29 @@ if (diagrams.length > 0) {
   }
 }
 
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-url]')) {
+  let timer: number | undefined;
+  button.addEventListener('click', async () => {
+    const url = button.dataset.copyUrl ?? location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const input = document.createElement('input');
+      input.value = url;
+      document.body.append(input);
+      input.select();
+      document.execCommand('copy');
+      input.remove();
+    }
+    button.classList.add('is-copied');
+    const label = button.querySelector('.share-copy-label');
+    if (label) label.textContent = 'コピーしました';
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      button.classList.remove('is-copied');
+      if (label) label.textContent = 'URL をコピー';
+    }, 2000);
+  });
+}
+
 export {};
