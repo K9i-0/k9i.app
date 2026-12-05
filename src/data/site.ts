@@ -11,24 +11,27 @@ export const SITE = {
 export const PREVIEW_ORIGIN = 'https://preview.k9i.app';
 
 export const PROFILE_LINKS = [
-  { label: 'GitHub', href: 'https://github.com/K9i-0' },
-  { label: 'Zenn', href: 'https://zenn.dev/k9i' },
+  { label: 'GitHub', href: 'https://github.com/K9i-0', kind: 'github' },
+  { label: 'Zenn', href: 'https://zenn.dev/k9i', kind: 'zenn' },
 ] as const;
 
 export const WORKS = [
   {
     name: 'Sozoro',
+    tag: 'Flutter App',
     href: 'https://sozoro.k9i.app/',
     description:
       'Claude Code / Codex / Antigravity を操作できる Flutter 製クライアント。スマホからデスクトップまで対応。',
   },
   {
     name: 'markdown_kit',
+    tag: 'Dart Package',
     href: 'https://pub.dev/packages/markdown_kit',
     description: 'ストリーミング表示と範囲選択に強い Flutter 向け Markdown パッケージ。',
   },
   {
     name: '窓際族物語',
+    tag: 'Creative',
     href: 'https://madogiwa.work/',
     description: '漫画・動画・ゲームへ展開している作品の公式サイト。',
   },

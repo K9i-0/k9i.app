@@ -22,9 +22,18 @@ const { posts } = Astro.props;
                 {postStatus(post) && <span class="badge">{postStatus(post)}</span>}
               </span>
               <span class="post-card-desc">{postDescription(post)}</span>
-              <time class="muted" datetime={post.data.date.toISOString()}>
-                {formatDate(post.data.date)}
-              </time>
+              <span class="post-card-meta">
+                <time class="muted" datetime={post.data.date.toISOString()}>
+                  {formatDate(post.data.date)}
+                </time>
+                {post.data.topics.length > 0 && (
+                  <span class="post-card-topics" aria-label="トピック">
+                    {post.data.topics.slice(0, 3).map((topic) => (
+                      <span class="post-card-topic">#{topic}</span>
+                    ))}
+                  </span>
+                )}
+              </span>
             </span>
           </a>
         </li>

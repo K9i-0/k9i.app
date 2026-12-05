@@ -24,6 +24,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 // The same page on the other side of the login, and back.
 const samePage = Astro.url.pathname === '/404/' ? '/' : Astro.url.pathname;
 const image = ogImage ? new URL(ogImage, Astro.site).href : undefined;
+const isBlog = Astro.url.pathname === '/blog/' || Astro.url.pathname.startsWith('/blog/');
 ---
 
 <!doctype html>
@@ -83,7 +84,7 @@ const image = ogImage ? new URL(ogImage, Astro.site).href : undefined;
           </svg>
         </a>
         <nav aria-label="メイン">
-          <a href="/blog/">Blog</a>
+          <a href="/blog/" aria-current={isBlog ? 'page' : undefined}>Blog</a>
           <a href="/rss.xml">RSS</a>
         </nav>
       </div>
