@@ -394,9 +394,7 @@ h2 {
 }
 
 .prose table {
-  width: max-content;
-  min-width: 100%;
-  max-width: none;
+  width: 100%;
   border-collapse: collapse;
   font-size: 0.875rem;
   line-height: 1.6;
@@ -405,7 +403,7 @@ h2 {
 
 .prose th,
 .prose td {
-  max-width: 22rem;
+  min-width: 6.5em;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--border);
   vertical-align: top;
@@ -413,6 +411,10 @@ h2 {
 
 .prose th {
   background: var(--surface);
+}
+
+/* Numbers stay on one line; a table too wide for the column scrolls. */
+.prose td[align='right'] {
   white-space: nowrap;
 }
 

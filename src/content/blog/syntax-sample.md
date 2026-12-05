@@ -46,7 +46,7 @@ Zenn と同じ書き方でも埋め込めます。
 
 ## X の投稿
 
-https://x.com/FlutterDev/status/1790821211834798285
+https://x.com/jack/status/20
 
 ## リンクカード
 

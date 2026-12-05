@@ -48,7 +48,14 @@ const diagrams = document.querySelectorAll<HTMLElement>('pre > code.language-mer
 if (diagrams.length > 0) {
   const { default: mermaid } = await import('mermaid');
   const dark = matchMedia('(prefers-color-scheme: dark)').matches;
-  mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: dark ? 'dark' : 'default',
+    // The default chart colours are too pale to tell lines apart.
+    themeVariables: {
+      xyChart: { plotColorPalette: '#e5484d,#2f6fed,#12a594,#f59e0b,#8e4ec6' },
+    },
+  });
   let count = 0;
   for (const code of diagrams) {
     const pre = code.parentElement!;
@@ -64,3 +71,5 @@ if (diagrams.length > 0) {
     }
   }
 }
+
+export {};

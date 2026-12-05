@@ -9,5 +9,5 @@ export const getStaticPaths: GetStaticPaths = async () =>
 export const GET: APIRoute = async ({ props }) => {
   const { post } = props as { post: Post };
   const png = await renderOgImage(post.data.title, `${SITE.name} — k9i.app`);
-  return new Response(png, { headers: { 'content-type': 'image/png' } });
+  return new Response(new Uint8Array(png).buffer, { headers: { 'content-type': 'image/png' } });
 };
