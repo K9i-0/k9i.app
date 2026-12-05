@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { PREVIEW_ORIGIN, SITE } from '../data/site';
 import { isPreviewBuild } from '../lib/posts';
+import { TAKOSAN_SILHOUETTE_PATH } from '../lib/takosan';
 
 interface Props {
   title?: string;
@@ -65,7 +66,22 @@ const image = ogImage ? new URL(ogImage, Astro.site).href : undefined;
     }
     <header class="site-header">
       <div class="container site-header-inner">
-        <a class="site-name" href="/">{SITE.name}</a>
+        <a class="site-name" href="/" aria-label={SITE.name}>
+          <svg
+            class="site-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 64 64"
+            width="34"
+            height="34"
+            aria-hidden="true"
+          >
+            <g fill="currentColor">
+              <path fill-rule="evenodd" d={TAKOSAN_SILHOUETTE_PATH} />
+              <circle cx="26.5" cy="20.9" r="2.1" />
+              <circle cx="37.5" cy="20.9" r="2.1" />
+            </g>
+          </svg>
+        </a>
         <nav aria-label="メイン">
           <a href="/blog/">Blog</a>
           <a href="/rss.xml">RSS</a>

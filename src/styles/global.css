@@ -107,9 +107,27 @@ main.container {
 }
 
 .site-name {
-  color: var(--text);
-  font-size: 1.25rem;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  color: #1d1d21;
+  transition: opacity 0.15s ease;
+}
+
+.site-name:hover {
+  opacity: 0.78;
+  text-decoration: none;
+}
+
+.site-icon {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .site-name {
+    color: #f3ead9;
+  }
 }
 
 .site-header nav {
