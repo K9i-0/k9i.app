@@ -26,14 +26,14 @@ description: "AI が数分で書ける 100 行前後の pub パッケージは�
 出発点はシンプルな考えでした。
 **AI が簡単にコードを書ける今の時代、100 行前後の軽量なパッケージに依存するより、自分のアプリ側で実装してしまったほうがいい**、というものです。
 
-### 使う側の視点
+**使う側の視点**
 
 たとえば [`simple_loading_dialog`](https://github.com/K9i-0/simple_loading_dialog)（本体 144 行）は `Future` の完了を待つ間に入力をブロックするフルスクリーンのローディングダイアログ、[`record_iterable_utils`](https://github.com/K9i-0/record_iterable_utils)（本体 91 行）は Dart の Record を扱う `Iterable` 拡張です。
 
 この規模であれば、AI コーディングツールに要件を伝えれば数分で同等品が書けます。
 わざわざ外部パッケージに依存すると、少し挙動を変えたいときに手が届きにくく、Flutter や Dart のアップデート時に依存解決の足かせになることもあります。
 
-### 作る側の視点
+**作る側の視点**
 
 一方で、公開している側の維持コストは機能変更がなくても止まりません。
 
@@ -62,7 +62,7 @@ description: "AI が数分で書ける 100 行前後の pub パッケージは�
 
 `multi_device_preview` や `markdown_kit` のように数千〜数万行あるものは、利用側が気軽に数分で書き直せる規模ではなく、自分でも継続して使っているので残しています。
 
-## `riverpod_paging_utils` は「維持しつつコピーもすすめる」
+## `riverpod_paging_utils` の扱い
 
 一番迷ったのが [`riverpod_paging_utils`](https://github.com/K9i-0/riverpod_paging_utils) です。
 
