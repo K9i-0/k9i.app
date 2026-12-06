@@ -1,43 +1,49 @@
 ---
+import { DEFAULT_LOCALE, ui, type Locale } from '../lib/i18n';
 import { formatDate, postDescription, postPath, postStatus, type Post } from '../lib/posts';
 
 interface Props {
   posts: Post[];
+  locale?: Locale;
 }
-const { posts } = Astro.props;
+const { posts, locale = DEFAULT_LOCALE } = Astro.props;
+const t = ui(locale);
 ---
 
 {
   posts.length === 0 ? (
-    <p class="muted">まだ記事はありません。</p>
+    <p class="muted">{t.blog.empty}</p>
   ) : (
     <ul class="post-list">
-      {posts.map((post) => (
-        <li>
-          <a class="post-card" href={postPath(post)}>
-            <span class="post-emoji" aria-hidden="true">{post.data.emoji ?? '📝'}</span>
-            <span class="post-card-body">
-              <span class="post-card-title">
-                {post.data.title}
-                {postStatus(post) && <span class="badge">{postStatus(post)}</span>}
+      {posts.map((post) => {
+        const status = postStatus(post, locale);
+        return (
+          <li>
+            <a class="post-card" href={postPath(post)}>
+              <span class="post-emoji" aria-hidden="true">{post.data.emoji ?? '📝'}</span>
+              <span class="post-card-body">
+                <span class="post-card-title">
+                  {post.data.title}
+                  {status && <span class="badge">{status}</span>}
+                </span>
+                <span class="post-card-desc">{postDescription(post)}</span>
+                <span class="post-card-meta">
+                  <time class="muted" datetime={post.data.date.toISOString()}>
+                    {formatDate(post.data.date, locale)}
+                  </time>
+                  {post.data.topics.length > 0 && (
+                    <span class="post-card-topics" aria-label={t.blog.topicsLabel}>
+                      {post.data.topics.slice(0, 3).map((topic) => (
+                        <span class="post-card-topic">#{topic}</span>
+                      ))}
+                    </span>
+                  )}
+                </span>
               </span>
-              <span class="post-card-desc">{postDescription(post)}</span>
-              <span class="post-card-meta">
-                <time class="muted" datetime={post.data.date.toISOString()}>
-                  {formatDate(post.data.date)}
-                </time>
-                {post.data.topics.length > 0 && (
-                  <span class="post-card-topics" aria-label="トピック">
-                    {post.data.topics.slice(0, 3).map((topic) => (
-                      <span class="post-card-topic">#{topic}</span>
-                    ))}
-                  </span>
-                )}
-              </span>
-            </span>
-          </a>
-        </li>
-      ))}
+            </a>
+          </li>
+        );
+      })}
     </ul>
   )
 }

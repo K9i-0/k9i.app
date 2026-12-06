@@ -1,47 +1,101 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
-import { loadDefaultJapaneseParser } from 'budoux';
+import { loadDefaultJapaneseParser, loadDefaultSimplifiedChineseParser } from 'budoux';
 import satori from 'satori';
+import type { Locale } from './i18n';
 import { takosanDataUri } from './takosan';
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
 
-const FONT_DIR = path.join(process.cwd(), 'node_modules/@fontsource/noto-sans-jp/files');
-const font = (file: string) => fs.readFileSync(path.join(FONT_DIR, file));
+const JP_FONT_DIR = path.join(process.cwd(), 'node_modules/@fontsource/noto-sans-jp/files');
+const SC_FONT_DIR = path.join(process.cwd(), 'node_modules/@fontsource/noto-sans-sc/files');
+const jpFont = (file: string) => fs.readFileSync(path.join(JP_FONT_DIR, file));
+const scFont = (file: string) => fs.readFileSync(path.join(SC_FONT_DIR, file));
 
-let fonts: Parameters<typeof satori>[1]['fonts'] | undefined;
-function loadFonts() {
-  // The two files need different family names: satori does not fall back
-  // between fonts that share one, and Japanese glyphs come out as boxes.
-  fonts ??= [
-    { name: 'Latin', weight: 800, style: 'normal', data: font('noto-sans-jp-latin-800-normal.woff') },
+type SatoriFont = Parameters<typeof satori>[1]['fonts'][number];
+
+let latinFonts: SatoriFont[] | undefined;
+let japaneseFonts: SatoriFont[] | undefined;
+let chineseFonts: SatoriFont[] | undefined;
+
+function loadFonts(locale: Locale): SatoriFont[] {
+  // Each subset needs its own family name: satori does not fall back between
+  // font entries that share one, and CJK glyphs would otherwise render as boxes.
+  latinFonts ??= [
+    { name: 'Latin', weight: 800, style: 'normal', data: jpFont('noto-sans-jp-latin-800-normal.woff') },
+    { name: 'Latin', weight: 700, style: 'normal', data: jpFont('noto-sans-jp-latin-700-normal.woff') },
+    { name: 'Latin', weight: 500, style: 'normal', data: jpFont('noto-sans-jp-latin-500-normal.woff') },
+  ];
+
+  if (locale === 'en') {
+    return latinFonts;
+  }
+
+  japaneseFonts ??= [
     {
       name: 'Japanese',
       weight: 800,
       style: 'normal',
-      data: font('noto-sans-jp-japanese-800-normal.woff'),
+      data: jpFont('noto-sans-jp-japanese-800-normal.woff'),
     },
-    { name: 'Latin', weight: 700, style: 'normal', data: font('noto-sans-jp-latin-700-normal.woff') },
     {
       name: 'Japanese',
       weight: 700,
       style: 'normal',
-      data: font('noto-sans-jp-japanese-700-normal.woff'),
+      data: jpFont('noto-sans-jp-japanese-700-normal.woff'),
     },
-    { name: 'Latin', weight: 500, style: 'normal', data: font('noto-sans-jp-latin-500-normal.woff') },
     {
       name: 'Japanese',
       weight: 500,
       style: 'normal',
-      data: font('noto-sans-jp-japanese-500-normal.woff'),
+      data: jpFont('noto-sans-jp-japanese-500-normal.woff'),
     },
   ];
-  return fonts;
+
+  if (locale === 'ja') {
+    return [...latinFonts, ...japaneseFonts];
+  }
+
+  chineseFonts ??= [
+    {
+      name: 'Chinese',
+      weight: 800,
+      style: 'normal',
+      data: scFont('noto-sans-sc-chinese-simplified-800-normal.woff'),
+    },
+    {
+      name: 'Chinese',
+      weight: 700,
+      style: 'normal',
+      data: scFont('noto-sans-sc-chinese-simplified-700-normal.woff'),
+    },
+    {
+      name: 'Chinese',
+      weight: 500,
+      style: 'normal',
+      data: scFont('noto-sans-sc-chinese-simplified-500-normal.woff'),
+    },
+  ];
+
+  return [...latinFonts, ...chineseFonts, ...japaneseFonts];
 }
 
-const parser = loadDefaultJapaneseParser();
+function fontFamilyFor(locale: Locale): string {
+  switch (locale) {
+    case 'en':
+      return 'Latin';
+    case 'zh':
+      return 'Latin, Chinese, Japanese';
+    case 'ja':
+    default:
+      return 'Latin, Japanese';
+  }
+}
+
+const jaParser = loadDefaultJapaneseParser();
+const zhParser = loadDefaultSimplifiedChineseParser();
 
 const TAKOSAN_INK = takosanDataUri('#1d1d21');
 const TAKOSAN_CREAM = takosanDataUri('#f3ead9');
@@ -52,7 +106,7 @@ const el = (type: string, props: Props, children?: unknown) => ({
   props: children === undefined ? props : { ...props, children },
 });
 
-function cardShell(children: unknown[]) {
+function cardShell(locale: Locale, children: unknown[]) {
   return el(
     'div',
     {
@@ -62,7 +116,7 @@ function cardShell(children: unknown[]) {
         display: 'flex',
         position: 'relative',
         background: 'linear-gradient(135deg, #181b23 0%, #111319 60%, #151b29 100%)',
-        fontFamily: 'Latin, Japanese',
+        fontFamily: fontFamilyFor(locale),
         color: '#f5f1e8',
         overflow: 'hidden',
       },
@@ -111,13 +165,49 @@ function cardShell(children: unknown[]) {
   );
 }
 
-async function toPng(tree: unknown): Promise<Uint8Array> {
+async function toPng(tree: unknown, locale: Locale): Promise<Uint8Array> {
   const svg = await satori(tree as Parameters<typeof satori>[0], {
     width: OG_WIDTH,
     height: OG_HEIGHT,
-    fonts: loadFonts(),
+    fonts: loadFonts(locale),
   });
   return new Resvg(svg).render().asPng();
+}
+
+function titleFontSize(title: string, locale: Locale): number {
+  if (locale === 'en') {
+    if (title.length > 90) return 42;
+    if (title.length > 72) return 48;
+    if (title.length > 52) return 54;
+    if (title.length > 32) return 60;
+    return 68;
+  }
+  if (title.length > 54) return 44;
+  if (title.length > 42) return 48;
+  if (title.length > 28) return 54;
+  if (title.length > 16) return 62;
+  return 70;
+}
+
+function renderWrappedText(text: string, locale: Locale, nowrapThreshold?: number) {
+  if (locale === 'en') {
+    return text;
+  }
+  const phrases = (locale === 'zh' ? zhParser : jaParser).parse(text);
+  return phrases.map((phrase) =>
+    el(
+      'span',
+      {
+        // Preserve leading/trailing spaces between adjacent BudouX flex-item spans
+        // (e.g. "Kota Hayashi" or "AI 时代") so Satori does not strip them.
+        style:
+          nowrapThreshold !== undefined && phrase.length <= nowrapThreshold
+            ? { whiteSpace: 'pre' }
+            : { whiteSpace: 'pre-wrap' },
+      },
+      phrase,
+    ),
+  );
 }
 
 export interface ArticleOgOptions {
@@ -126,6 +216,7 @@ export interface ArticleOgOptions {
   date?: string;
   siteName?: string;
   domain?: string;
+  locale?: Locale;
 }
 
 export async function renderOgImage({
@@ -134,15 +225,12 @@ export async function renderOgImage({
   date,
   siteName = 'K9i',
   domain = 'k9i.app',
+  locale = 'ja',
 }: ArticleOgOptions): Promise<Uint8Array> {
-  // Break only between phrases, so a word never splits across lines.
-  const phrases = parser.parse(title);
-  const fontSize =
-    title.length > 54 ? 44 : title.length > 42 ? 48 : title.length > 28 ? 54 : title.length > 16 ? 62 : 70;
-
+  const fontSize = titleFontSize(title, locale);
   const visibleTopics = topics.slice(0, 5);
 
-  const tree = cardShell([
+  const tree = cardShell(locale, [
     // Watermark Takosan in the bottom-right corner
     el('img', {
       src: TAKOSAN_CREAM,
@@ -237,17 +325,15 @@ export async function renderOgImage({
               display: 'flex',
               flexWrap: 'wrap',
               alignContent: 'center',
-              maxWidth: 870,
+              maxWidth: locale === 'en' ? 920 : 870,
               fontSize,
               fontWeight: 800,
-              lineHeight: 1.38,
+              lineHeight: locale === 'en' ? 1.24 : 1.38,
               letterSpacing: '-0.015em',
               color: '#faf6ee',
             },
           },
-          phrases.map((phrase) =>
-            el('span', { style: phrase.length <= 18 ? { whiteSpace: 'nowrap' } : {} }, phrase),
-          ),
+          renderWrappedText(title, locale, 18),
         ),
 
         // Bottom: Author brand and date
@@ -324,23 +410,23 @@ export async function renderOgImage({
     ),
   ]);
 
-  return toPng(tree);
+  return toPng(tree, locale);
 }
 
 export interface SiteOgOptions {
   name: string;
   description: string;
   domain: string;
+  locale?: Locale;
 }
 
 export async function renderSiteOgImage({
   name,
   description,
   domain,
+  locale = 'ja',
 }: SiteOgOptions): Promise<Uint8Array> {
-  const descPhrases = parser.parse(description);
-
-  const tree = cardShell([
+  const tree = cardShell(locale, [
     el(
       'div',
       {
@@ -410,7 +496,7 @@ export async function renderSiteOgImage({
                   lineHeight: 1.5,
                 },
               },
-              descPhrases.map((phrase) => el('span', {}, phrase)),
+              renderWrappedText(description, locale),
             ),
           ],
         ),
@@ -438,5 +524,5 @@ export async function renderSiteOgImage({
     ),
   ]);
 
-  return toPng(tree);
+  return toPng(tree, locale);
 }

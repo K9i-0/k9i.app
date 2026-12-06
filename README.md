@@ -14,7 +14,13 @@ K9i の制作物と開発メモのサイト。Astro の静的出力を Cloudflar
 
 ## 記事
 
-`src/content/blog/<スラッグ>.md` に置く。URL は `/blog/<スラッグ>/`。
+言語ごとに次のように配置する（既定は日本語）。
+
+- 日本語（`ja`）: `src/content/blog/<スラッグ>.md` → `/blog/<スラッグ>/`（トップ `/`、RSS `/rss.xml`）
+- 英語（`en`）: `src/content/blog/en/<スラッグ>.md` → `/en/blog/<スラッグ>/`（トップ `/en/`、RSS `/en/rss.xml`）
+- 簡体字中国語（`zh-CN`）: `src/content/blog/zh/<スラッグ>.md` → `/zh/blog/<スラッグ>/`（トップ `/zh/`、RSS `/zh/rss.xml`）
+
+翻訳記事も同じスラッグで置くと、ヘッダーの言語切替や `hreflang` が記事単位で対応づけられる（未翻訳の記事は対象言語の `/blog/` にフォールバックする）。
 
 ```yaml
 ---
@@ -29,14 +35,14 @@ description: "任意。省略すると本文の冒頭を使う"
 ---
 ```
 
-本番ビルドに出るのは、`published: true` かつ `date` を過ぎた記事だけ。それ以外はページ・一覧・RSS・サイトマップ・OGP 画像のどれにも出力されない。`scripts/check-no-drafts.mjs` が `dist/` を検査する。
+本番ビルドに出るのは、`published: true` かつ `date` を過ぎた記事だけ。それ以外はページ・一覧・RSS・サイトマップ・OGP 画像・`hreflang` のどれにも出力されない。`scripts/check-no-drafts.mjs` が全言語の記事を再帰的に走査して `dist/` を検査する。
 
 ### 見出しの書き方
 
 記事ページはスクロール中に現在の見出し（`h2` / `h3`）を上部ヘッダーへ固定表示するため、この表示が映えるように見出しを揃える。
 
-- **長さの目安**: iPhone 幅（375px）でも省略されにくい **全角 20 文字前後以内** に収める
-- **階層**: 基本は `h2` のみ（1 段表示）で構成し、長文や本格的な技術記事だけ `h3` を合わせて 2 段表示にする
+- **長さの目安**: iPhone 幅（375px）でも省略されにくい長さに収める（日本語は **全角 20 文字前後以内**、英語は **32〜36 文字前後以内**、簡体字中国語は **18〜20 文字前後以内**）
+- **階層**: 基本は `h2` のみ（1 段表示）で構成し、長文や本格的な技術記事だけ `h3` を合わせて 2 段表示にする（翻訳版も同じ見出し階層に揃える）
 
 ### 予約投稿
 
@@ -92,7 +98,8 @@ Zenn と同じ書き方ができる。見本は `src/content/blog/syntax-sample.
 - `src/scripts/article.ts`: 埋め込みと Mermaid のブラウザ側処理
 - `worker/`: `preview.k9i.app` の Worker。Cloudflare Access のトークン検証
 - `scripts/render-icons.mjs`: `public/favicon.svg` から `favicon.ico` と `apple-touch-icon.png` を作る
-- `src/lib/og-image.ts`: 記事タイトルから OGP 画像（`/blog/<スラッグ>/og.png`）を生成
+- `src/lib/i18n.ts`: 多言語（`ja` / `en` / `zh`）のルーティング、UI 文言、言語切替、`hreflang`
+- `src/lib/og-image.ts`: 言語別のサイト / 記事 OGP 画像（`/[en|zh/]og.png`、`/[en|zh/]blog/<スラッグ>/og.png`）を生成
 - `public/flutter_service_worker.js`: 旧サイト（Flutter Web）のキャッシュを消すためのもの。消さない
 
 ## 配信

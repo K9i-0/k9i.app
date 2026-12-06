@@ -19,11 +19,32 @@ describe('OGP images and Takosan asset', () => {
     expect(svg).toContain(`d="${TAKOSAN_SILHOUETTE_PATH}"`);
   });
 
-  it('renders an article OGP PNG at 1200x630', async () => {
+  it('renders a Japanese article OGP PNG at 1200x630', async () => {
     const png = await renderOgImage({
       title: 'AI時代だからこそ取れる「コアパッケージの自前化」というパフォーマンス戦略',
       topics: ['Flutter', 'Dart', 'AI', 'markdown', 'パフォーマンス'],
       date: '2026.12.09',
+      locale: 'ja',
+    });
+    expect(pngDimensions(png)).toEqual({ width: OG_WIDTH, height: OG_HEIGHT });
+  });
+
+  it('renders an English article OGP PNG at 1200x630', async () => {
+    const png = await renderOgImage({
+      title: 'Owning Your Core Packages: A Performance Strategy Enabled by AI',
+      topics: ['Flutter', 'Dart', 'AI', 'markdown', 'Performance'],
+      date: '2026.12.09',
+      locale: 'en',
+    });
+    expect(pngDimensions(png)).toEqual({ width: OG_WIDTH, height: OG_HEIGHT });
+  });
+
+  it('renders a Simplified Chinese article OGP PNG at 1200x630', async () => {
+    const png = await renderOgImage({
+      title: '在 AI 时代，自研核心包为何成为值得考虑的性能优化策略',
+      topics: ['Flutter', 'Dart', 'AI', 'markdown', '性能优化'],
+      date: '2026.12.09',
+      locale: 'zh',
     });
     expect(pngDimensions(png)).toEqual({ width: OG_WIDTH, height: OG_HEIGHT });
   });
@@ -33,12 +54,20 @@ describe('OGP images and Takosan asset', () => {
     expect(pngDimensions(png)).toEqual({ width: OG_WIDTH, height: OG_HEIGHT });
   });
 
-  it('renders the default site OGP PNG at 1200x630', async () => {
-    const png = await renderSiteOgImage({
-      name: 'K9i',
-      description: 'K9i（Kota Hayashi）の制作物と開発メモ。',
-      domain: 'k9i.app',
-    });
-    expect(pngDimensions(png)).toEqual({ width: OG_WIDTH, height: OG_HEIGHT });
+  it('renders site OGP PNGs for ja, en, and zh at 1200x630', async () => {
+    const cases = [
+      { locale: 'ja' as const, description: 'K9i（Kota Hayashi）の制作物と開発メモ。' },
+      { locale: 'en' as const, description: 'Projects and dev notes by K9i (Kota Hayashi).' },
+      { locale: 'zh' as const, description: 'K9i（Kota Hayashi）的作品与开发笔记。' },
+    ];
+    for (const { locale, description } of cases) {
+      const png = await renderSiteOgImage({
+        name: 'K9i',
+        description,
+        domain: 'k9i.app',
+        locale,
+      });
+      expect(pngDimensions(png)).toEqual({ width: OG_WIDTH, height: OG_HEIGHT });
+    }
   });
 });

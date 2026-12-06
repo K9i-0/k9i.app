@@ -1,15 +1,8 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostList from '../../layouts/PostList.astro';
+import BlogIndexPage from '../../components/BlogIndexPage.astro';
 import { getPosts } from '../../lib/posts';
 
-const posts = await getPosts();
+const posts = await getPosts('ja');
 ---
 
-<BaseLayout title="Blog" description="K9i の開発メモと技術記事。">
-  <header class="page-header">
-    <h1>Blog</h1>
-    <p>開発メモと技術記事。</p>
-  </header>
-  <PostList posts={posts} />
-</BaseLayout>
+<BlogIndexPage locale="ja" posts={posts} />

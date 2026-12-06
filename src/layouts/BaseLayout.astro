@@ -1,10 +1,29 @@
 ---
 import '../styles/global.css';
 import { PREVIEW_ORIGIN, SITE } from '../data/site';
+import {
+  DEFAULT_LOCALE,
+  LOCALE_META,
+  alternateLinks,
+  alternateOgLocales,
+  blogPath,
+  homePath,
+  isBlogPath,
+  languageSwitcherItems,
+  rssPath,
+  siteOgPath,
+  ui,
+  type Locale,
+  type PageKind,
+} from '../lib/i18n';
 import { isPreviewBuild } from '../lib/posts';
 import { TAKOSAN_SILHOUETTE_PATH } from '../lib/takosan';
 
 interface Props {
+  locale?: Locale;
+  pageKind?: PageKind;
+  slug?: string;
+  availableLocales?: readonly Locale[];
   title?: string;
   description?: string;
   ogImage?: string;
@@ -14,41 +33,61 @@ interface Props {
 }
 
 const {
+  locale = DEFAULT_LOCALE,
+  pageKind = 'other',
+  slug,
+  availableLocales,
   title,
-  description = SITE.description,
-  ogImage = '/og.png',
+  description,
+  ogImage,
   ogType = 'website',
   noindex = false,
   readingHeader = false,
 } = Astro.props;
+
+const meta = LOCALE_META[locale];
+const t = ui(locale);
+const resolvedDescription = description ?? t.site.description;
+const resolvedOgImage = ogImage ?? siteOgPath(locale);
 const pageTitle = title ? `${title} | ${SITE.title}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // The same page on the other side of the login, and back.
-const samePage = Astro.url.pathname === '/404/' ? '/' : Astro.url.pathname;
-const image = ogImage ? new URL(ogImage, Astro.site).href : undefined;
-const isBlog = Astro.url.pathname === '/blog/' || Astro.url.pathname.startsWith('/blog/');
+const samePage = Astro.url.pathname === '/404/' ? homePath(locale) : Astro.url.pathname;
+const image = resolvedOgImage ? new URL(resolvedOgImage, Astro.site).href : undefined;
+const isBlog = isBlogPath(Astro.url.pathname, locale);
+
+const switcherOptions = { currentLocale: locale, pageKind, slug, availableLocales };
+const switcherItems = languageSwitcherItems(switcherOptions);
+const hreflangLinks = noindex ? [] : alternateLinks(switcherOptions);
+const ogLocaleAlternates = noindex ? [] : alternateOgLocales(switcherOptions);
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang={meta.htmlLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={resolvedDescription} />
     <link rel="canonical" href={canonical} />
+    {
+      hreflangLinks.map((alt) => (
+        <link rel="alternate" hreflang={alt.hreflang} href={new URL(alt.path, Astro.site)} />
+      ))
+    }
     {(noindex || isPreviewBuild) && <meta name="robots" content="noindex" />}
     <meta name="Hatena::Bookmark" content="nocomment" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={t.site.rssTitle} href={rssPath(locale)} />
     <meta property="og:site_name" content={SITE.title} />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title ?? SITE.title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={resolvedDescription} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:locale" content={meta.ogLocale} />
+    {ogLocaleAlternates.map((altLocale) => <meta property="og:locale:alternate" content={altLocale} />)}
     {image && <meta property="og:image" content={image} />}
     {image && <meta property="og:image:width" content="1200" />}
     {image && <meta property="og:image:height" content="630" />}
@@ -59,10 +98,10 @@ const isBlog = Astro.url.pathname === '/blog/' || Astro.url.pathname.startsWith(
       isPreviewBuild && (
         <div class="preview-bar">
           <div class="container preview-bar-inner">
-            <span>プレビュー: 下書きと予約投稿を表示中</span>
+            <span>{t.preview.notice}</span>
             <span class="preview-bar-links">
-              <a href={new URL(samePage, Astro.site)}>公開サイト</a>
-              <a href="/cdn-cgi/access/logout">ログアウト</a>
+              <a href={new URL(samePage, Astro.site)}>{t.preview.publicSite}</a>
+              <a href="/cdn-cgi/access/logout">{t.preview.logout}</a>
             </span>
           </div>
         </div>
@@ -71,7 +110,7 @@ const isBlog = Astro.url.pathname === '/blog/' || Astro.url.pathname.startsWith(
     <header class="site-header" data-reading-header={readingHeader ? '' : undefined}>
       <div class="container site-header-inner">
         <div class="site-header-default">
-          <a class="site-name" href="/" aria-label={SITE.name}>
+          <a class="site-name" href={homePath(locale)} aria-label={SITE.name}>
             <svg
               class="site-icon"
               xmlns="http://www.w3.org/2000/svg"
@@ -87,10 +126,28 @@ const isBlog = Astro.url.pathname === '/blog/' || Astro.url.pathname.startsWith(
               </g>
             </svg>
           </a>
-          <nav aria-label="メイン">
-            <a href="/blog/" aria-current={isBlog ? 'page' : undefined}>Blog</a>
-            <a href="/rss.xml">RSS</a>
-          </nav>
+          <div class="site-header-right">
+            <nav aria-label={t.nav.main}>
+              <a href={blogPath(locale)} aria-current={isBlog ? 'page' : undefined}>{t.nav.blog}</a>
+              <a href={rssPath(locale)}>{t.nav.rss}</a>
+            </nav>
+            <div class="lang-switcher" role="group" aria-label={t.nav.language}>
+              {
+                switcherItems.map((item) => (
+                  <a
+                    href={item.href}
+                    hreflang={item.hreflang}
+                    lang={item.htmlLang}
+                    aria-label={item.label}
+                    aria-current={item.current ? 'true' : undefined}
+                  >
+                    <span class="lang-full" aria-hidden="true">{item.label}</span>
+                    <span class="lang-short" aria-hidden="true">{item.shortLabel}</span>
+                  </a>
+                ))
+              }
+            </div>
+          </div>
         </div>
         {
           readingHeader && (
@@ -98,12 +155,12 @@ const isBlog = Astro.url.pathname === '/blog/' || Astro.url.pathname.startsWith(
               <a
                 class="reading-heading reading-h2"
                 href="#top"
-                title="この章の先頭へスクロール"
+                title={t.readingHeader.h2Title}
               />
               <a
                 class="reading-heading reading-h3"
                 href="#top"
-                title="この節の先頭へスクロール"
+                title={t.readingHeader.h3Title}
                 hidden
               />
             </div>
@@ -127,7 +184,7 @@ const isBlog = Astro.url.pathname === '/blog/' || Astro.url.pathname.startsWith(
         {
           !isPreviewBuild && (
             <a href={`${PREVIEW_ORIGIN}${samePage}`} rel="nofollow">
-              管理者ログイン
+              {t.footer.adminLogin}
             </a>
           )
         }

@@ -1,4 +1,16 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import {
+  DEFAULT_LOCALE,
+  availableLocalesForSlug,
+  filterPosts,
+  formatLocaleDate,
+  formatOgDate,
+  postLocaleFromId,
+  postPathFromId,
+  postSlugFromId,
+  ui,
+  type Locale,
+} from './i18n';
 import { isLive } from './schedule';
 
 export type Post = CollectionEntry<'blog'>;
@@ -11,30 +23,46 @@ export const showDrafts = import.meta.env.DEV || process.env.SHOW_DRAFTS === '1'
 /** The drafts-included build that is served, behind a login, on PREVIEW_ORIGIN. */
 export const isPreviewBuild = !import.meta.env.DEV && showDrafts;
 
-export async function getPosts(): Promise<Post[]> {
+export const postLocale = (post: Pick<Post, 'id'>): Locale => postLocaleFromId(post.id);
+
+export const postSlug = (post: Pick<Post, 'id'>): string => postSlugFromId(post.id);
+
+export const postPath = (post: Pick<Post, 'id'>): string => postPathFromId(post.id);
+
+export async function getAllVisiblePosts(): Promise<Post[]> {
   const posts = await getCollection(
     'blog',
     ({ data }) => showDrafts || isLive(data.published, data.date),
   );
-  return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  return filterPosts(posts, { includeDrafts: showDrafts });
+}
+
+export async function getPosts(locale: Locale = DEFAULT_LOCALE): Promise<Post[]> {
+  const posts = await getCollection(
+    'blog',
+    (entry) =>
+      postLocale(entry) === locale && (showDrafts || isLive(entry.data.published, entry.data.date)),
+  );
+  return filterPosts(posts, { locale, includeDrafts: showDrafts });
+}
+
+export async function getAvailableLocales(slug: string): Promise<Locale[]> {
+  const posts = await getAllVisiblePosts();
+  return availableLocalesForSlug(posts, slug, { includeDrafts: showDrafts });
 }
 
 /** Shown next to the title in previews; null for a live post. */
-export function postStatus(post: Post): '下書き' | '予約' | null {
-  if (!post.data.published) return '下書き';
-  return isLive(true, post.data.date) ? null : '予約';
+export function postStatus(post: Post, locale: Locale = postLocale(post)): string | null {
+  const labels = ui(locale).status;
+  if (!post.data.published) return labels.draft;
+  return isLive(true, post.data.date) ? null : labels.scheduled;
 }
 
-export const postPath = (post: Post) => `/blog/${post.id}/`;
-
-export function formatDate(date: Date): string {
-  return new Intl.DateTimeFormat('ja-JP', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    timeZone: 'Asia/Tokyo',
-  }).format(date);
+export function formatDate(date: Date, locale: Locale = DEFAULT_LOCALE): string {
+  return formatLocaleDate(date, locale);
 }
+
+export { formatOgDate };
 
 // Plain-text summary for meta tags and lists when a post has no description.
 export function excerpt(markdown: string, length = 110): string {
@@ -51,4 +79,4 @@ export function excerpt(markdown: string, length = 110): string {
 }
 
 export const postDescription = (post: Post) =>
-  post.data.description ?? excerpt(post.body ?? '');
+  post.data.description ?? excerpt(post.body ?? '', postLocale(post) === 'en' ? 160 : 110);

@@ -5,7 +5,7 @@ import { toPublishTime } from './lib/schedule';
 
 // Frontmatter follows Zenn's, plus `date` (Zenn keeps that outside the file).
 const blog = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/blog' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z
     .object({
       title: z.string(),

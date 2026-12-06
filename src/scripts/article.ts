@@ -137,8 +137,19 @@ function iframe(src: string, title: string, allow: string): HTMLIFrameElement {
   return frame;
 }
 
+const article = document.querySelector<HTMLElement>('article.post');
+const embedYoutubePlay = article?.dataset.embedYoutubePlay;
+const embedDemoLaunch = article?.dataset.embedDemoLaunch;
+const embedDemoNote = article?.dataset.embedDemoNote;
+const embedDemoOpen = article?.dataset.embedDemoOpen;
+const embedDemoTitle = article?.dataset.embedDemoTitle ?? 'Demo';
+
 for (const embed of document.querySelectorAll<HTMLElement>('.embed-youtube')) {
-  embed.querySelector('button')?.addEventListener('click', () => {
+  const button = embed.querySelector('button');
+  if (button && embedYoutubePlay) {
+    button.setAttribute('aria-label', embedYoutubePlay);
+  }
+  button?.addEventListener('click', () => {
     const id = embed.dataset.youtubeId!;
     embed.replaceChildren(
       iframe(
@@ -151,10 +162,22 @@ for (const embed of document.querySelectorAll<HTMLElement>('.embed-youtube')) {
 }
 
 for (const embed of document.querySelectorAll<HTMLElement>('.embed-demo')) {
+  if (embedDemoLaunch) {
+    const label = embed.querySelector('.embed-demo-label');
+    if (label) label.textContent = embedDemoLaunch;
+  }
+  if (embedDemoNote) {
+    const note = embed.querySelector('.embed-demo-note');
+    if (note) note.textContent = embedDemoNote;
+  }
+  if (embedDemoOpen) {
+    const open = embed.querySelector('.embed-demo-open');
+    if (open) open.textContent = embedDemoOpen;
+  }
   embed.querySelector('button')?.addEventListener('click', () => {
     embed.classList.add('is-running');
     embed.querySelector('button')!.replaceWith(
-      iframe(embed.dataset.demoSrc!, 'デモ', 'clipboard-write; fullscreen'),
+      iframe(embed.dataset.demoSrc!, embedDemoTitle, 'clipboard-write; fullscreen'),
     );
   });
 }
@@ -200,6 +223,9 @@ if (diagrams.length > 0) {
 
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-url]')) {
   let timer: number | undefined;
+  const label = button.querySelector('.share-copy-label');
+  const defaultLabel = button.dataset.copyLabel ?? label?.textContent ?? '';
+  const copiedLabel = button.dataset.copiedLabel ?? defaultLabel;
   button.addEventListener('click', async () => {
     const url = button.dataset.copyUrl ?? location.href;
     try {
@@ -213,12 +239,11 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-ur
       input.remove();
     }
     button.classList.add('is-copied');
-    const label = button.querySelector('.share-copy-label');
-    if (label) label.textContent = 'コピーしました';
+    if (label && copiedLabel) label.textContent = copiedLabel;
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
       button.classList.remove('is-copied');
-      if (label) label.textContent = 'URL をコピー';
+      if (label && defaultLabel) label.textContent = defaultLabel;
     }, 2000);
   });
 }

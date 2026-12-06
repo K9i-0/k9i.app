@@ -1,0 +1,34 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ArticlePage from '../../../../components/ArticlePage.astro';
+import {
+  NON_DEFAULT_LOCALES,
+  availableLocalesForSlug,
+  type Locale,
+  type NonDefaultLocale,
+} from '../../../../lib/i18n';
+import { getAllVisiblePosts, postLocale, postSlug, showDrafts, type Post } from '../../../../lib/posts';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const allPosts = await getAllVisiblePosts();
+  return allPosts
+    .filter((post): post is Post =>
+      (NON_DEFAULT_LOCALES as readonly string[]).includes(postLocale(post)),
+    )
+    .map((post) => {
+      const locale = postLocale(post) as NonDefaultLocale;
+      const slug = postSlug(post);
+      return {
+        params: { locale, slug },
+        props: {
+          post,
+          availableLocales: availableLocalesForSlug(allPosts, slug, { includeDrafts: showDrafts }),
+        },
+      };
+    });
+};
+
+const { post, availableLocales } = Astro.props as { post: Post; availableLocales: Locale[] };
+---
+
+<ArticlePage post={post} availableLocales={availableLocales} />
