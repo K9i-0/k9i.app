@@ -36,6 +36,7 @@ const isBlog = Astro.url.pathname === '/blog/' || Astro.url.pathname.startsWith(
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {(noindex || isPreviewBuild) && <meta name="robots" content="noindex" />}
+    <meta name="Hatena::Bookmark" content="nocomment" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
