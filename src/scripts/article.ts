@@ -1,6 +1,132 @@
 // Embeds stay inert until they are needed: videos and demos load on click,
 // and the X and Mermaid scripts load only on pages that use them.
 
+import {
+  computeReadingProgress,
+  resolveReadingHeader,
+  type HeadingPosition,
+} from '../lib/reading-header';
+
+function initReadingHeader(): void {
+  const header = document.querySelector<HTMLElement>('.site-header[data-reading-header]');
+  const defaultBar = header?.querySelector<HTMLElement>('.site-header-default');
+  const readingBar = header?.querySelector<HTMLElement>('.site-header-reading');
+  const h2Link = readingBar?.querySelector<HTMLAnchorElement>('.reading-h2');
+  const h3Link = readingBar?.querySelector<HTMLAnchorElement>('.reading-h3');
+  const progressBar = header?.querySelector<HTMLElement>('.reading-progress-bar');
+  const prose = document.querySelector<HTMLElement>('.prose');
+
+  if (!header || !defaultBar || !readingBar || !h2Link || !h3Link || !progressBar || !prose) {
+    return;
+  }
+
+  const headingElements = Array.from(prose.querySelectorAll<HTMLHeadingElement>('h2[id], h3[id]'));
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  let prevActive = false;
+  let prevH2Id = '';
+  let prevH3Id = '';
+  let prevProgress = '';
+  let rafId = 0;
+
+  const update = () => {
+    rafId = 0;
+
+    const headerBottom = header.getBoundingClientRect().bottom;
+    const headings: HeadingPosition[] = [];
+    for (const el of headingElements) {
+      if (el.getClientRects().length === 0) continue;
+      headings.push({
+        id: el.id,
+        text: el.textContent?.trim() ?? '',
+        depth: el.tagName === 'H2' ? 2 : 3,
+        top: el.getBoundingClientRect().top,
+      });
+    }
+
+    const state = resolveReadingHeader(headings, headerBottom);
+
+    if (state.active !== prevActive) {
+      prevActive = state.active;
+      header.classList.toggle('is-reading', state.active);
+      defaultBar.inert = state.active;
+      defaultBar.setAttribute('aria-hidden', String(state.active));
+      readingBar.inert = !state.active;
+      readingBar.setAttribute('aria-hidden', String(!state.active));
+    }
+
+    if (state.active && state.h2) {
+      if (state.h2.id !== prevH2Id) {
+        prevH2Id = state.h2.id;
+        h2Link.textContent = state.h2.text;
+        h2Link.href = `#${state.h2.id}`;
+      }
+
+      const nextH3Id = state.h3?.id ?? '';
+      if (nextH3Id !== prevH3Id) {
+        prevH3Id = nextH3Id;
+        if (state.h3) {
+          h3Link.textContent = state.h3.text;
+          h3Link.href = `#${state.h3.id}`;
+          h3Link.hidden = false;
+          readingBar.classList.add('has-h3');
+        } else {
+          h3Link.textContent = '';
+          h3Link.hidden = true;
+          readingBar.classList.remove('has-h3');
+        }
+      }
+    }
+
+    const proseBottomDocY = window.scrollY + prose.getBoundingClientRect().bottom;
+    const progress = computeReadingProgress({
+      scrollY: window.scrollY,
+      viewportHeight: window.innerHeight,
+      documentHeight: document.documentElement.scrollHeight,
+      proseBottomDocY,
+    });
+    const formatted = progress.toFixed(4);
+    if (formatted !== prevProgress) {
+      prevProgress = formatted;
+      progressBar.style.setProperty('--reading-progress', formatted);
+    }
+  };
+
+  const scheduleUpdate = () => {
+    if (rafId !== 0) return;
+    rafId = window.requestAnimationFrame(update);
+  };
+
+  const handleHeadingClick = (event: MouseEvent) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    const link = event.currentTarget as HTMLAnchorElement;
+    const id = link.getAttribute('href')?.slice(1);
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({
+      behavior: reducedMotion.matches ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  };
+
+  h2Link.addEventListener('click', handleHeadingClick);
+  h3Link.addEventListener('click', handleHeadingClick);
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('resize', scheduleUpdate, { passive: true });
+  if (typeof ResizeObserver !== 'undefined') {
+    const observer = new ResizeObserver(scheduleUpdate);
+    observer.observe(prose);
+  }
+
+  update();
+}
+
+initReadingHeader();
+
 function iframe(src: string, title: string, allow: string): HTMLIFrameElement {
   const frame = document.createElement('iframe');
   frame.src = src;

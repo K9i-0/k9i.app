@@ -149,10 +149,127 @@ main.container {
 }
 
 .site-header-inner {
+  position: relative;
+  height: 3.75rem;
+}
+
+.site-header-default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 3.75rem;
+  width: 100%;
+  height: 100%;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.site-header-reading {
+  position: absolute;
+  inset: 0 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.05rem;
+  min-width: 0;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.site-header.is-reading .site-header-default {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+
+.site-header.is-reading .site-header-reading {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.reading-heading {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    color 0.15s ease,
+    font-size 0.15s ease;
+}
+
+.reading-heading:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.reading-h2 {
+  padding: 0.4rem 0;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.site-header-reading.has-h3 .reading-h2 {
+  padding: 0.1rem 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.site-header-reading.has-h3 .reading-h2:hover {
+  color: var(--accent);
+}
+
+.reading-h3 {
+  padding: 0 0 0.1rem;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.reading-h3[hidden] {
+  display: none;
+}
+
+.reading-progress {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.reading-progress-bar {
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(var(--reading-progress, 0));
+  transform-origin: left center;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header-default,
+  .site-header-reading,
+  .reading-heading {
+    transition: none;
+  }
 }
 
 .site-name {

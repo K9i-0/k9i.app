@@ -21,6 +21,7 @@ const xShareHref = `https://x.com/intent/post?text=${encodeURIComponent(post.dat
   ogImage={`${postPath(post)}og.png`}
   ogType="article"
   noindex={status !== null}
+  readingHeader
 >
   {
     status === null && (
