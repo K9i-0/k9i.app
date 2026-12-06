@@ -3,7 +3,6 @@ import { PROFILE_LINKS, SITE, WORKS } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../layouts/PostList.astro';
 import { getPosts } from '../lib/posts';
-import { TAKOSAN_SILHOUETTE_PATH } from '../lib/takosan';
 
 const posts = (await getPosts()).slice(0, 5);
 ---
@@ -38,14 +37,8 @@ const posts = (await getPosts()).slice(0, 5);
         ))}
       </ul>
     </div>
-    <div class="hero-avatar" aria-hidden="true">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-        <g fill="currentColor">
-          <path fill-rule="evenodd" d={TAKOSAN_SILHOUETTE_PATH} />
-          <circle cx="26.5" cy="20.9" r="2.1" />
-          <circle cx="37.5" cy="20.9" r="2.1" />
-        </g>
-      </svg>
+    <div class="hero-avatar">
+      <img src="/images/takosan.webp" alt="K9i a.k.a. たこさん" width="104" height="104" />
     </div>
   </section>
 
